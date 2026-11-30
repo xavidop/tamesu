@@ -30,6 +30,9 @@ targets:
     transcript_source: auto                       # audio: auto | agent | stt
 ```
 
+A self-hosted server must be `livekit-server` 1.11 or newer: older servers turn data tracks off by
+default, and without them tamesu cannot send text or DTMF into the room.
+
 ## How a turn works
 
 1. tamesu mints a token for `tamesu-sim-<uuid>` that may join and create `room`, with the agent
