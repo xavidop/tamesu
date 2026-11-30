@@ -3,35 +3,35 @@
     "assets": {
       "darwin/amd64": {
         "name": "agent-browser-darwin-x64",
-        "sha256": "49a5ab27297213c1bc0005701a6a4542399abfc9d2cb7520ab519ebb94b8b13d"
+        "sha256": "d2f9f81d0ea06d058d9c1ab8acb930274dad9701d04084b6abe2ade06627846d"
       },
       "darwin/arm64": {
         "name": "agent-browser-darwin-arm64",
-        "sha256": "05338a8eeddf0b3f9ebf0c87a6c21aedc10685608c68618e1a8483c43eae9c3f"
+        "sha256": "b762e6bfb6f5c545f5e749afdfa23c780cce586bdff8d4fcf8e61f9dabe1d9c6"
       },
       "linux-musl/amd64": {
         "name": "agent-browser-linux-musl-x64",
-        "sha256": "10b3b1d5fa8f53f7bc44273bcefaa64299ab77071bc83e75d96de5ed66025c89"
+        "sha256": "5ad4e4524bcb6deda216b874f216b2b57d824190a2b1e414d5bcf93b9b9fdcca"
       },
       "linux-musl/arm64": {
         "name": "agent-browser-linux-musl-arm64",
-        "sha256": "f1d146ad95c1df627b3055475fcb971dfd02f757a1eef756a8f2bd9e19ffff4a"
+        "sha256": "61f2da335ffab9b13e0504014d0c470742c3351c0e0c49b10fa59f7ed849223f"
       },
       "linux/amd64": {
         "name": "agent-browser-linux-x64",
-        "sha256": "8e69c9fb662514c9cf36e4911e94e913742ba066e55102486350e049dd847612"
+        "sha256": "d37c722d7424055d7f352c4be35a94249e3dc712906516d82f2650fce6789c54"
       },
       "linux/arm64": {
         "name": "agent-browser-linux-arm64",
-        "sha256": "34be55c2b92d8d199fb9d1d62a905ee5b6ac5b1f3e8c24e5b20597f370d905e5"
+        "sha256": "51f3f45a77a49978213112c95654d448e3fe79e570ed02bb25842fb33c85610c"
       },
       "windows/amd64": {
         "name": "agent-browser-win32-x64.exe",
-        "sha256": "ebcef5ebea93c7ccf0fe3f8c18eee908ae9174dfef8e52a3dda6f24a59f630dc"
+        "sha256": "1bf5a62ff666dddb0f8fcf45c2a4cf827b0111a37da60b5cb5cf87b22b779b21"
       }
     },
     "repo": "vercel-labs/agent-browser",
-    "version": "0.43.0"
+    "version": "0.44.0"
   },
   "agent-desktop": {
     "assets": {
