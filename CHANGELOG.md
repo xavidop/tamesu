@@ -2,6 +2,13 @@
 
 All notable changes to tamesu are listed here, newest first. Versions follow [Semantic Versioning](https://semver.org/). Each new release is added at the top, with notes generated from the commit messages.
 
+## [1.22.3](https://github.com/xavidop/tamesu/compare/v1.22.2...v1.22.3) (2026-11-30)
+
+
+### Bug Fixes
+
+* **deps:** bump agent-browser from 0.43.0 to 0.44.0 ([#69](https://github.com/xavidop/tamesu/issues/69)) ([f09244a](https://github.com/xavidop/tamesu/commit/f09244a4f3019cc6d92998e9e0b97b7024547946))
+
 ## [1.22.2](https://github.com/xavidop/tamesu/compare/v1.22.1...v1.22.2) (2026-11-23)
 
 
