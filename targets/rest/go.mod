@@ -4,7 +4,7 @@ go 1.27
 
 require (
 	github.com/coder/websocket v1.8.15
-	github.com/ohler55/ojg v1.28.9
+	github.com/ohler55/ojg v1.28.10
 	github.com/stretchr/testify v1.12.1
 	github.com/xavidop/tamesu v0.0.0
 )
