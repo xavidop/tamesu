@@ -2,6 +2,13 @@
 
 All notable changes to tamesu are listed here, newest first. Versions follow [Semantic Versioning](https://semver.org/). Each new release is added at the top, with notes generated from the commit messages.
 
+## [1.22.4](https://github.com/xavidop/tamesu/compare/v1.22.3...v1.22.4) (2026-12-01)
+
+
+### Bug Fixes
+
+* **examples:** run the sip stack on livekit-server 1.13 ([#72](https://github.com/xavidop/tamesu/issues/72)) ([70b8706](https://github.com/xavidop/tamesu/commit/70b87068d8e91d1b9ee15cd561484a0966f4018f)), closes [#70](https://github.com/xavidop/tamesu/issues/70)
+
 ## [1.22.3](https://github.com/xavidop/tamesu/compare/v1.22.2...v1.22.3) (2026-11-30)
 
 
