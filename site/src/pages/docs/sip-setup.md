@@ -11,8 +11,9 @@ service** and a **SIP trunk** with a number. tamesu does not run a carrier of it
 ## The LiveKit SIP service
 
 - **LiveKit Cloud** includes SIP; use your project's `wss://` URL and API key and secret.
-- **Self-hosted**: run `livekit-server` with Redis and the
+- **Self-hosted**: run `livekit-server` 1.11 or newer with Redis and the
   [`livekit/sip`](https://github.com/livekit/sip) service pointed at the same Redis and API key.
+  Older servers turn data tracks off by default, and without them tamesu cannot send DTMF.
   `examples/compose.yaml` is a complete local setup (with Asterisk standing in for the carrier)
   that you can adapt.
 
