@@ -2,6 +2,13 @@
 
 All notable changes to tamesu are listed here, newest first. Versions follow [Semantic Versioning](https://semver.org/). Each new release is added at the top, with notes generated from the commit messages.
 
+# [1.23.0](https://github.com/xavidop/tamesu/compare/v1.22.4...v1.23.0) (2026-12-02)
+
+
+### Features
+
+* **browser:** attach to a browser that runs already over CDP ([#73](https://github.com/xavidop/tamesu/issues/73)) ([aef8fbc](https://github.com/xavidop/tamesu/commit/aef8fbc7f05f4d8885f868e341bc34020a026776))
+
 ## [1.22.4](https://github.com/xavidop/tamesu/compare/v1.22.3...v1.22.4) (2026-12-01)
 
 
