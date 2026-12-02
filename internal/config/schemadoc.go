@@ -11,7 +11,7 @@ import (
 // definitionOrder is the reading order of the suite reference page; anything
 // not listed follows alphabetically.
 var definitionOrder = []string{
-	"Target", "ToolDef", "BrowserOptions", "BrowserMock", "BrowserAuth", "DesktopOptions", "RESTRequest", "RESTResponse", "RESTSession", "Dispatch", "Trigger", "HTTPTrigger",
+	"Target", "ToolDef", "BrowserOptions", "BrowserCDP", "BrowserMock", "BrowserAuth", "DesktopOptions", "RESTRequest", "RESTResponse", "RESTSession", "Dispatch", "Trigger", "HTTPTrigger",
 	"Test", "Case", "Capture", "Step", "Persona", "Behaviors", "Scenario", "ScriptStep",
 	"Assertion", "Judge", "ToolCall", "ToolSequence", "Evaluator", "JSONPathAssertion", "DTMFAssertion", "Matches", "MetricAssertion", "IntCompare", "CapturedAssertion", "GoldenAssertion", "OnTurn", "StringList",
 	"Hooks", "Hook", "Defaults", "Models", "Budgets", "Duration",
@@ -65,6 +65,11 @@ tests:
   recording: webm
   mocks:
     - { url: "**/api/recommendations", body: { items: [] } }`,
+	"BrowserCDP": `cdp:
+  url: "wss://kitesurf.example.workers.dev/devtools/browser"
+  headers:
+    CF-Access-Client-Id: "{{secrets.CF_ACCESS_CLIENT_ID}}"
+    CF-Access-Client-Secret: "{{secrets.CF_ACCESS_CLIENT_SECRET}}"`,
 	"BrowserMock": `mocks:
   - { url: "**/api/payment", method: POST, status: 502, delay_ms: 2000 }
   - { url: "**/analytics.js", abort: true }`,

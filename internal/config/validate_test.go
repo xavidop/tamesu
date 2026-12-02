@@ -37,6 +37,9 @@ func TestValidateInvalidSuites(t *testing.T) {
 		{file: "realtime-bad.yaml", line: 7, msg: "streaming applies to rest targets only; this target is realtime", warning: true},
 		{file: "realtime-bad.yaml", line: 3, msg: "the OpenAI Realtime API needs headers.Authorization", warning: true},
 		{file: "browser-engine-bad.yaml", line: 6, msg: "engine must be one of chromium"},
+		{file: "browser-cdp-bad.yaml", line: 10, msg: "context must be one of new, default", path: "targets.web.browser.cdp.context"},
+		{file: "browser-cdp-bad.yaml", line: 9, msg: "url must be a ws://, wss://, http:// or https:// URL", path: "targets.web.browser.cdp.url"},
+		{file: "browser-cdp-bad.yaml", line: 9, msg: "engine agent-browser needs a Chromium tamesu launches; it does not work with cdp"},
 		{file: "browser-without-steps.yaml", line: 5, msg: "browser tests need steps"},
 		{file: "desktop-bad.yaml", line: 3, msg: "desktop target needs app (the application to launch)", path: "targets.app"},
 		{file: "desktop-bad.yaml", line: 5, msg: "engine must be one of agent-desktop", path: "targets.app.desktop.engine"},
@@ -186,6 +189,20 @@ func TestSelectTests(t *testing.T) {
 }
 
 func ptr[T any](v T) *T { return &v }
+
+// TestValidateBrowserCDP: browser targets that attach to a browser that runs
+// already are valid suites, whatever names the browser.
+func TestValidateBrowserCDP(t *testing.T) {
+	s, errs, err := LoadSuite(filepath.Join("testdata", "valid", "browser-cdp.yaml"), LoadOptions{Env: noEnv})
+	require.NoError(t, err)
+	assert.Empty(t, errs)
+	kitesurf := s.Targets["kitesurf"].Browser.CDP
+	assert.Equal(t, "wss://kitesurf.example.workers.dev/devtools/browser", kitesurf.URL)
+	assert.Equal(t, "{{secrets.CF_ACCESS_CLIENT_ID}}", kitesurf.Headers["CF-Access-Client-Id"])
+	assert.Equal(t, "default", s.Targets["container"].Browser.CDP.Context)
+	assert.Equal(t, "{{secrets.CDP_URL}}", s.Targets["hosted"].Browser.CDP.URL, "a templated URL is checked at run time")
+	assert.Empty(t, s.Targets["from-env"].Browser.CDP.URL, "the environment may name the browser")
+}
 
 // TestValidateDesktopAndEngines: a desktop target and both browser engines
 // are valid suites, and a desktop target is not a conversational one.

@@ -27,7 +27,12 @@ https://xavidop.github.io/tamesu/docs/
   `auth.storage_state`, `allowed_domains`; goals run through the browser agent on an
   accessibility tree with numbered refs, secrets are typed only inside the browser;
   `browser.engine` is `chromium`, tamesu's own driver and the default, or `agent-browser`, the
-  agent-browser CLI attached to the same browser for goal and expect steps), `desktop` (`app`: the
+  agent-browser CLI attached to the same browser for goal and expect steps; `browser.cdp: {url,
+  headers, context}` attaches to a browser that runs already instead of launching Chromium, a
+  `ws(s)://` websocket address or an `http(s)://` DevTools endpoint, with tokens as
+  `{{secrets.NAME}}`, and `TAMESU_BROWSER_CDP_URL` does it for every browser target; that browser
+  must be able to reach the target's `url`, and `engine: agent-browser` does not combine with
+  it), `desktop` (`app`: the
   application's name or bundle id, `desktop: {engine: agent-desktop, args}`; the agent-desktop CLI
   reads the app's accessibility tree on macOS, Windows and Linux, and tamesu downloads the pinned
   version of either CLI on first use, or takes `TAMESU_AGENT_BROWSER` / `TAMESU_AGENT_DESKTOP`;

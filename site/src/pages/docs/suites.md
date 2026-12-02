@@ -185,6 +185,7 @@ tools:
 | `locale` | string |  | The browser locale such as en-GB; sets Accept-Language | `locale: en-GB` |
 | `mocks` | list of [BrowserMock](#browsermock) |  | Requests answered by tamesu instead of the network from the start of the session; the mock action adds more at run time. | `mocks: [ { url: "**/api/stock*", status: 200, body: { stock: 0 } } ]` |
 | `recording` | one of `auto`, `gif`, `webm`, `off` |  | The session recording written next to the screenshots. auto (the default) writes recording.webm when ffmpeg is installed and recording.gif otherwise; off disables it. | `recording: webm` |
+| `cdp` | [BrowserCDP](#browsercdp) |  | Attach to a browser that runs already (a container or a hosted browser or Chrome on another machine) over the DevTools protocol instead of launching Chromium. | `cdp: { url: "wss://production-sfo.browserless.io?token={{secrets.BROWSERLESS_TOKEN}}" }` |
 
 Example:
 
@@ -195,6 +196,24 @@ browser:
   recording: webm
   mocks:
     - { url: "**/api/recommendations", body: { items: [] } }
+```
+
+## BrowserCDP
+
+| Key | Type | Required | Description | Example |
+|---|---|---|---|---|
+| `url` | string |  | The browser's DevTools endpoint. A ws:// or wss:// URL is the websocket address and is used as it is; an http:// or https:// URL is where the browser answers /json/version. Templates apply so a token is {{secrets.NAME}}. Empty means TAMESU_BROWSER_CDP_URL and then a Chromium tamesu launches. | `url: ws://127.0.0.1:8787/devtools/browser` |
+| `headers` | map of string to string |  | Headers sent with the websocket handshake and the /json/version request such as Authorization. Put credentials here as {{secrets.NAME}}. | `headers: { Authorization: "Bearer {{secrets.CLOUDFLARE_API_TOKEN}}" }` |
+| `context` | one of `new`, `default` |  | Where a session opens its tab: new (the default; a browser context of its own with its own cookies and storage that is disposed of when the session ends) or default (the browser's default context which a hosted service ties its profile or proxy or recording to). | `context: default` |
+
+Example:
+
+```yaml
+cdp:
+  url: "wss://kitesurf.example.workers.dev/devtools/browser"
+  headers:
+    CF-Access-Client-Id: "{{secrets.CF_ACCESS_CLIENT_ID}}"
+    CF-Access-Client-Secret: "{{secrets.CF_ACCESS_CLIENT_SECRET}}"
 ```
 
 ## BrowserMock

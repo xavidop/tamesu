@@ -43,6 +43,25 @@ usual locations and the `PATH`, else it downloads Chrome for Testing (stable) in
 `~/.cache/tamesu/chromium` on first use. `tamesu doctor` reports which one it found. The Docker
 image `ghcr.io/xavidop/tamesu` ships Chromium. `tamesu run --headed` shows the window.
 
+### A browser that runs already
+
+`browser.cdp` attaches the target to a browser tamesu did not launch: Chrome in a container, a
+hosted browser service, or an engine such as Kitesurf. Nothing else in the suite changes.
+
+```yaml
+targets:
+  web:
+    type: browser
+    url: ${APP_URL}
+    browser:
+      cdp: { url: "http://127.0.0.1:9222" }
+```
+
+`TAMESU_BROWSER_CDP_URL` does the same for every browser target without a `cdp.url`.
+[Remote browsers](/docs/targets/remote-browsers/) has the endpoint forms, authentication, what
+differs from a launched Chromium, and the settings for Kitesurf, Cloudflare Browser Run,
+Browserless, Browserbase and Steel.
+
 ## Engines
 
 `browser.engine` chooses what reads the page for the agent and acts on what it picks:
