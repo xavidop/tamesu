@@ -100,6 +100,12 @@ var fieldExamples = map[string]map[string]string{
 		"locale":    `locale: en-GB`,
 		"mocks":     `mocks: [ { url: "**/api/stock*", status: 200, body: { stock: 0 } } ]`,
 		"recording": `recording: webm`,
+		"cdp":       `cdp: { url: "wss://production-sfo.browserless.io?token={{secrets.BROWSERLESS_TOKEN}}" }`,
+	},
+	"BrowserCDP": {
+		"url":     `url: ws://127.0.0.1:8787/devtools/browser`,
+		"headers": `headers: { Authorization: "Bearer {{secrets.CLOUDFLARE_API_TOKEN}}" }`,
+		"context": `context: default`,
 	},
 	"BrowserMock": {
 		"url":      `url: "**/api/stock*"`,

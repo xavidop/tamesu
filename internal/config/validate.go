@@ -264,6 +264,9 @@ func (v *validator) target(name string, t Target) {
 		if t.Browser != nil && t.Browser.Recording != "" && !slices.Contains(BrowserRecordingFormats, t.Browser.Recording) {
 			v.errorf(with(tp, "browser", "recording"), "recording must be one of %s", strings.Join(BrowserRecordingFormats, ", "))
 		}
+		if t.Browser != nil && t.Browser.CDP != nil {
+			v.browserCDP(with(tp, "browser", "cdp"), t.Browser)
+		}
 	case TargetDesktop:
 		if strings.TrimSpace(t.App) == "" {
 			v.errorf(tp, "desktop target needs app (the application to launch)")
@@ -1317,5 +1320,23 @@ func (v *validator) remoteAgent(rp []string, name string, ra RemoteAgent) {
 	}
 	if len(ra.Headers) > 0 && ra.Forward == "" {
 		v.warnf(with(rp, "headers"), "headers apply with forward")
+	}
+}
+
+// browserCDP checks browser.cdp: a browser that runs already.
+func (v *validator) browserCDP(cp []string, b *BrowserOptions) {
+	c := b.CDP
+	if c.Context != "" && !slices.Contains(BrowserCDPContexts, c.Context) {
+		v.errorf(with(cp, "context"), "context must be one of %s", strings.Join(BrowserCDPContexts, ", "))
+	}
+	// A URL that starts with a template is only known at run time.
+	if u := strings.TrimSpace(c.URL); u != "" && !strings.HasPrefix(u, "{{") {
+		scheme, _, ok := strings.Cut(u, "://")
+		if !ok || !slices.Contains([]string{"ws", "wss", "http", "https"}, scheme) {
+			v.errorf(with(cp, "url"), "url must be a ws://, wss://, http:// or https:// URL")
+		}
+	}
+	if b.Engine == "agent-browser" && strings.TrimSpace(c.URL) != "" {
+		v.errorf(with(cp, "url"), "engine agent-browser needs a Chromium tamesu launches; it does not work with cdp")
 	}
 }

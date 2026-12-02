@@ -1,0 +1,36 @@
+# Browser targets that attach to a browser that runs already: a websocket
+# address with headers, a DevTools HTTP endpoint, a URL only known at run time
+# and one left to TAMESU_BROWSER_CDP_URL.
+suite: remote-browsers
+secrets:
+  CF_ACCESS_CLIENT_ID: env:CF_ACCESS_CLIENT_ID
+  CF_ACCESS_CLIENT_SECRET: env:CF_ACCESS_CLIENT_SECRET
+  CDP_URL: env:CDP_URL
+targets:
+  kitesurf:
+    type: browser
+    url: https://shop.example.com/
+    browser:
+      viewport: 1280x800
+      cdp:
+        url: wss://kitesurf.example.workers.dev/devtools/browser
+        headers:
+          CF-Access-Client-Id: "{{secrets.CF_ACCESS_CLIENT_ID}}"
+          CF-Access-Client-Secret: "{{secrets.CF_ACCESS_CLIENT_SECRET}}"
+  container:
+    type: browser
+    url: http://app:8080/
+    browser: { cdp: { url: "http://chrome:9222", context: default } }
+  hosted:
+    type: browser
+    url: https://shop.example.com/
+    browser: { cdp: { url: "{{secrets.CDP_URL}}" } }
+  from-env:
+    type: browser
+    url: https://shop.example.com/
+    browser: { engine: agent-browser, cdp: { context: new } }
+tests:
+  - name: open the shop
+    target: kitesurf
+    steps:
+      - expect: The shop's home page is shown

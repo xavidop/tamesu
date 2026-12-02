@@ -1,5 +1,6 @@
 // Package browser is the browser target: Chromium over the DevTools protocol
-// (chromedp). A session is one headless browser context on the target URL;
+// (chromedp), one tamesu launches or one that runs already (Config.CDP). A
+// session is one headless browser context on the target URL;
 // the browser agent (the llm module) drives it through target.Page with
 // numbered refs from the accessibility tree, deterministic steps run through
 // Do, and every session leaves screenshots, a HAR and the console log.
@@ -13,6 +14,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -78,6 +80,9 @@ type Config struct {
 	// TAMESU_AGENT_BROWSER, then the pinned version (downloaded when missing
 	// unless NoDownload).
 	AgentBrowserPath string
+	// CDP attaches the sessions to a browser that runs already instead of
+	// launching Chromium; ExecPath, Headed and NoDownload then do not apply.
+	CDP CDP
 }
 
 // Target is the browser target.
@@ -97,8 +102,9 @@ func New(name string, cfg Config) target.Target {
 // Name returns the target's name in the suite.
 func (t *Target) Name() string { return t.name }
 
-// Start launches Chromium, opens the URL and returns the session (a
-// target.BrowserSession that also satisfies target.Session).
+// Start launches Chromium (or attaches to the browser Config.CDP names), opens
+// the URL and returns the session (a target.BrowserSession that also
+// satisfies target.Session).
 func (t *Target) Start(ctx context.Context, run *target.RunContext) (target.Session, error) {
 	rawURL := t.cfg.URL
 	if run.Render != nil {
@@ -111,10 +117,6 @@ func (t *Target) Start(ctx context.Context, run *target.RunContext) (target.Sess
 	if err != nil || u.Host == "" {
 		return nil, fmt.Errorf("browser %s: url %q is not an absolute URL", t.name, rawURL)
 	}
-	exec, err := FindChromium(ctx, t.cfg.ExecPath, !t.cfg.NoDownload)
-	if err != nil {
-		return nil, fmt.Errorf("browser %s: %w", t.name, err)
-	}
 	w, h, err := parseViewport(t.cfg.Viewport)
 	if err != nil {
 		return nil, fmt.Errorf("browser %s: %w", t.name, err)
@@ -123,43 +125,73 @@ func (t *Target) Start(ctx context.Context, run *target.RunContext) (target.Sess
 	if len(allowed) == 0 {
 		allowed = []string{u.Hostname()}
 	}
-	opts := []chromedp.ExecAllocatorOption{
-		chromedp.ExecPath(exec),
-		chromedp.NoFirstRun,
-		chromedp.NoDefaultBrowserCheck,
-		chromedp.DisableGPU,
-		chromedp.WindowSize(w, h),
-		chromedp.Flag("disable-extensions", true),
-		chromedp.Flag("disable-background-networking", true),
-		chromedp.Flag("disable-default-apps", true),
-		chromedp.Flag("disable-dev-shm-usage", true),
-		chromedp.Flag("mute-audio", true),
-	}
-	if !t.cfg.Headed {
-		opts = append(opts, chromedp.Headless)
-	}
-	if t.cfg.Locale != "" {
-		opts = append(opts, chromedp.Flag("lang", t.cfg.Locale))
-	}
-	if os.Geteuid() == 0 {
-		opts = append(opts, chromedp.NoSandbox)
-	}
-	var ab *agentBrowser
-	switch t.cfg.Engine {
-	case "", EngineChromium:
-	case EngineAgentBrowser:
-		if ab, err = newAgentBrowser(ctx, t.cfg); err != nil {
-			return nil, fmt.Errorf("browser %s: %w", t.name, err)
-		}
-		// agent-browser attaches to this Chromium, which then has to listen
-		// on a DevTools port (loopback only) instead of a pipe.
-		opts = append(opts, remote.WebSocket, chromedp.Flag("remote-debugging-port", strconv.Itoa(ab.port)))
-	default:
+	if t.cfg.Engine != "" && !slices.Contains(Engines, t.cfg.Engine) {
 		return nil, fmt.Errorf("browser %s: engine %q is not one of %s", t.name, t.cfg.Engine, strings.Join(Engines, ", "))
 	}
-	allocCtx, cancelAlloc := chromedp.NewExecAllocator(context.WithoutCancel(ctx), opts...)
+	endpoint, err := t.cfg.CDP.resolve(ctx, run)
+	if err != nil {
+		return nil, fmt.Errorf("browser %s: cdp: %w", t.name, err)
+	}
 	logf := func(string, ...any) {}
-	bctx, cancelBrowser := chromedp.NewContext(allocCtx, chromedp.WithLogf(logf), chromedp.WithErrorf(logf))
+	ctxOpts := []chromedp.ContextOption{chromedp.WithLogf(logf), chromedp.WithErrorf(logf)}
+	var (
+		ab          *agentBrowser
+		allocCtx    context.Context
+		cancelAlloc context.CancelFunc
+		// starting is what Start is doing until the browser answers, for its
+		// errors; scrub keeps an endpoint's token out of them.
+		starting string
+		scrub    = func(err error) error { return err }
+	)
+	if endpoint != nil {
+		// agent-browser finds the page by being the only client of a browser
+		// with one tab; a browser that runs already promises neither.
+		if t.cfg.Engine == EngineAgentBrowser {
+			return nil, fmt.Errorf("browser %s: engine %s needs a Chromium tamesu launches; it does not work with cdp (%s)", t.name, EngineAgentBrowser, endpoint.shown)
+		}
+		allocCtx, cancelAlloc = endpoint.allocator(context.WithoutCancel(ctx), t.cfg.StepTimeout)
+		if endpoint.isolated {
+			ctxOpts = append(ctxOpts, chromedp.WithNewBrowserContext())
+		}
+		starting, scrub = "connect to "+endpoint.shown, endpoint.scrub
+	} else {
+		exec, err := FindChromium(ctx, t.cfg.ExecPath, !t.cfg.NoDownload)
+		if err != nil {
+			return nil, fmt.Errorf("browser %s: %w", t.name, err)
+		}
+		opts := []chromedp.ExecAllocatorOption{
+			chromedp.ExecPath(exec),
+			chromedp.NoFirstRun,
+			chromedp.NoDefaultBrowserCheck,
+			chromedp.DisableGPU,
+			chromedp.WindowSize(w, h),
+			chromedp.Flag("disable-extensions", true),
+			chromedp.Flag("disable-background-networking", true),
+			chromedp.Flag("disable-default-apps", true),
+			chromedp.Flag("disable-dev-shm-usage", true),
+			chromedp.Flag("mute-audio", true),
+		}
+		if !t.cfg.Headed {
+			opts = append(opts, chromedp.Headless)
+		}
+		if t.cfg.Locale != "" {
+			opts = append(opts, chromedp.Flag("lang", t.cfg.Locale))
+		}
+		if os.Geteuid() == 0 {
+			opts = append(opts, chromedp.NoSandbox)
+		}
+		if t.cfg.Engine == EngineAgentBrowser {
+			if ab, err = newAgentBrowser(ctx, t.cfg); err != nil {
+				return nil, fmt.Errorf("browser %s: %w", t.name, err)
+			}
+			// agent-browser attaches to this Chromium, which then has to listen
+			// on a DevTools port (loopback only) instead of a pipe.
+			opts = append(opts, remote.WebSocket, chromedp.Flag("remote-debugging-port", strconv.Itoa(ab.port)))
+		}
+		allocCtx, cancelAlloc = chromedp.NewExecAllocator(context.WithoutCancel(ctx), opts...)
+		starting = "start chromium (" + exec + ")"
+	}
+	bctx, cancelBrowser := chromedp.NewContext(allocCtx, ctxOpts...)
 	s := &session{
 		t: t, run: run, ctx: bctx, cancel: func() { cancelBrowser(); cancelAlloc() },
 		allowed: allowed, refs: map[int]refNode{}, byNode: map[nodeKey]int{}, frames: map[cdptarget.ID]frameContext{}, startedAt: time.Now(),
@@ -172,12 +204,18 @@ func (t *Target) Start(ctx context.Context, run *target.RunContext) (target.Sess
 	// nothing navigates.
 	if err := s.runCtx(sctx, chromedp.Do(bctx, chromedp.Sleep(0))); err != nil {
 		s.cancel()
-		return nil, fmt.Errorf("browser %s: start chromium (%s): %w", t.name, exec, err)
+		return nil, fmt.Errorf("browser %s: %s: %w", t.name, starting, scrub(err))
 	}
 	s.listen()
 	if err := s.runCtx(sctx, chromedp.Do(bctx, call(network.Enable, network.EnableParams{}), call(runtime.Enable, cdp.Empty{}), chromedp.EmulateViewport(int64(w), int64(h)))); err != nil {
 		s.cancel()
-		return nil, fmt.Errorf("browser %s: start chromium (%s): %w", t.name, exec, err)
+		return nil, fmt.Errorf("browser %s: %s: %w", t.name, starting, scrub(err))
+	}
+	if endpoint != nil && t.cfg.Locale != "" {
+		if err := s.runCtx(sctx, chromedp.Do(bctx, emulateLocale(t.cfg.Locale))); err != nil {
+			s.cancel()
+			return nil, fmt.Errorf("browser %s: locale %s: %w", t.name, t.cfg.Locale, scrub(err))
+		}
 	}
 	if len(s.mocks) > 0 {
 		if err := s.runCtx(sctx, s.enableMocks(sctx)); err != nil {
@@ -295,7 +333,8 @@ func (s *session) Close(context.Context) (target.Artifacts, error) {
 	return target.Artifacts{Files: files, Metrics: m, Events: append([]target.Event(nil), s.events...)}, nil
 }
 
-// close quits the browser.
+// close quits the browser tamesu launched; in a browser it attached to, it
+// closes the session's tab (and its browser context) and hangs up.
 func (s *session) close() {
 	// agent-browser and the iframes are let go of while the browser can
 	// still answer.

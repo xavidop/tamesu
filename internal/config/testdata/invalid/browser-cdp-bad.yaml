@@ -1,0 +1,15 @@
+suite: bad
+targets:
+  web:
+    type: browser
+    url: http://localhost
+    browser:
+      engine: agent-browser
+      cdp:
+        url: browser.example.com:9222
+        context: incognito
+tests:
+  - name: t
+    target: web
+    steps:
+      - goal: Log in

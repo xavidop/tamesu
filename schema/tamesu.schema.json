@@ -162,6 +162,31 @@
       "additionalProperties": false,
       "type": "object"
     },
+    "BrowserCDP": {
+      "properties": {
+        "url": {
+          "type": "string",
+          "description": "The browser's DevTools endpoint. A ws:// or wss:// URL is the websocket address and is used as it is; an http:// or https:// URL is where the browser answers /json/version. Templates apply so a token is {{secrets.NAME}}. Empty means TAMESU_BROWSER_CDP_URL and then a Chromium tamesu launches."
+        },
+        "headers": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object",
+          "description": "Headers sent with the websocket handshake and the /json/version request such as Authorization. Put credentials here as {{secrets.NAME}}."
+        },
+        "context": {
+          "type": "string",
+          "enum": [
+            "new",
+            "default"
+          ],
+          "description": "Where a session opens its tab: new (the default; a browser context of its own with its own cookies and storage that is disposed of when the session ends) or default (the browser's default context which a hosted service ties its profile or proxy or recording to)."
+        }
+      },
+      "additionalProperties": false,
+      "type": "object"
+    },
     "BrowserMock": {
       "properties": {
         "url": {
@@ -235,6 +260,10 @@
             "off"
           ],
           "description": "The session recording written next to the screenshots. auto (the default) writes recording.webm when ffmpeg is installed and recording.gif otherwise; off disables it."
+        },
+        "cdp": {
+          "$ref": "#/$defs/BrowserCDP",
+          "description": "Attach to a browser that runs already (a container or a hosted browser or Chrome on another machine) over the DevTools protocol instead of launching Chromium."
         }
       },
       "additionalProperties": false,

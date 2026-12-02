@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"os"
 	"os/exec"
 	"strings"
 
@@ -22,6 +23,9 @@ func newBrowserTarget(_ context.Context, spec runner.TargetSpec) (target.Target,
 	cfg := browser.Config{URL: t.URL, AllowedDomains: t.AllowedDomains, Headed: spec.Headed}
 	if t.Browser != nil {
 		cfg.Viewport, cfg.Locale, cfg.Recording, cfg.Engine = t.Browser.Viewport, t.Browser.Locale, t.Browser.Recording, t.Browser.Engine
+		if c := t.Browser.CDP; c != nil {
+			cfg.CDP = browser.CDP{URL: c.URL, Headers: c.Headers, Context: c.Context}
+		}
 		for _, m := range t.Browser.Mocks {
 			cfg.Mocks = append(cfg.Mocks, browser.Mock{URL: m.URL, Method: m.Method, Status: m.Status, Body: m.Body, Headers: m.Headers, DelayMs: m.DelayMs, Abort: m.Abort})
 		}
@@ -44,17 +48,28 @@ func recordBrowser(ctx context.Context, req cli.RecordRequest) (cli.RecordResult
 
 // checkChromium is the `tamesu doctor` check for the browser target: a
 // Chromium binary is found (no download during doctor) and reports a version.
+// A browser target that attaches to a browser that runs already (browser.cdp
+// or TAMESU_BROWSER_CDP_URL) needs none.
 func checkChromium(ctx context.Context, env cli.DoctorEnv) []cli.DoctorResult {
-	used := 0
+	used, attached := 0, 0
+	everywhere := strings.TrimSpace(os.Getenv(browser.EnvCDPURL)) != ""
 	for _, s := range env.Suites {
 		for _, t := range s.Targets {
-			if t.Type == config.TargetBrowser {
+			if t.Type != config.TargetBrowser {
+				continue
+			}
+			if everywhere || (t.Browser != nil && t.Browser.CDP != nil && strings.TrimSpace(t.Browser.CDP.URL) != "") {
+				attached++
+			} else {
 				used++
 			}
 		}
 	}
 	path, err := browser.FindChromium(ctx, "", false)
 	if err != nil {
+		if used == 0 && attached > 0 {
+			return []cli.DoctorResult{{Name: "chromium", Status: cli.StatusOK, Detail: "not needed: every browser target attaches to a browser over cdp"}}
+		}
 		status := cli.StatusWarn
 		if used > 0 {
 			status = cli.StatusFail
@@ -66,7 +81,10 @@ func checkChromium(ctx context.Context, env cli.DoctorEnv) []cli.DoctorResult {
 	if verr == nil && len(out) > 0 {
 		detail = strings.TrimSpace(string(out)) + " (" + path + ")"
 	}
-	if used == 0 {
+	switch {
+	case used == 0 && attached > 0:
+		detail += "; not needed: every browser target attaches to a browser over cdp"
+	case used == 0:
 		detail += "; no browser target configured"
 	}
 	return []cli.DoctorResult{{Name: "chromium", Status: cli.StatusOK, Detail: detail}}
