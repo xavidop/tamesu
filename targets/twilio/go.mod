@@ -3,7 +3,7 @@ module github.com/xavidop/tamesu/targets/twilio
 go 1.27
 
 require (
-	github.com/coder/websocket v1.8.15
+	github.com/coder/websocket v1.8.16
 	github.com/stretchr/testify v1.12.1
 	github.com/xavidop/tamesu v0.0.0
 	github.com/xavidop/tamesu/audio v0.0.0
