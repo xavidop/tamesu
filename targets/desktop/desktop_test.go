@@ -171,7 +171,7 @@ func TestStartLaunchesAndCloseQuits(t *testing.T) {
 	assert.Equal(t, []string{
 		"status",
 		"list-apps --app Notes",
-		"launch Notes --activate --arg=--new --arg=hunter2 --trace " + filepath.Join(dir, TraceFile),
+		"launch Notes --activate --headed --arg=--new --arg=hunter2 --trace " + filepath.Join(dir, TraceFile),
 	}, f.calls)
 
 	require.NoError(t, os.WriteFile(filepath.Join(dir, TraceFile), []byte("{}\n"), 0o644))

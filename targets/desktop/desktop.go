@@ -150,7 +150,9 @@ func (t *Target) Start(ctx context.Context, run *target.RunContext) (target.Sess
 	}
 	wasRunning := c.call(ctx, nil, &running, "list-apps", "--app", app) == nil && len(running.Apps) > 0
 
-	args := []string{"launch", app, "--activate"}
+	// The session brings the app forward. Since agent-desktop 1.4.0 that
+	// takes --headed: without it a command that takes the focus is refused.
+	args := []string{"launch", app, "--activate", "--headed"}
 	for _, a := range t.cfg.Args {
 		if run.Render != nil {
 			var err error
