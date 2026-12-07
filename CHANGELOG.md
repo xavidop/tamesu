@@ -2,6 +2,13 @@
 
 All notable changes to tamesu are listed here, newest first. Versions follow [Semantic Versioning](https://semver.org/). Each new release is added at the top, with notes generated from the commit messages.
 
+## [1.23.2](https://github.com/xavidop/tamesu/compare/v1.23.1...v1.23.2) (2026-12-07)
+
+
+### Bug Fixes
+
+* **desktop:** launch apps with --headed, which agent-desktop 1.4.0 requires ([#76](https://github.com/xavidop/tamesu/issues/76)) ([dc75f74](https://github.com/xavidop/tamesu/commit/dc75f7406f73def61c594e758c97545ee5eb4083)), closes [vercel-labs/agent-desktop#529](https://github.com/vercel-labs/agent-desktop/issues/529)
+
 ## [1.23.1](https://github.com/xavidop/tamesu/compare/v1.23.0...v1.23.1) (2026-12-07)
 
 
