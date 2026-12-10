@@ -22,6 +22,20 @@ cleanup() {
 }
 trap cleanup EXIT INT TERM
 
+# agent-desktop (1.4.1 on) needs the user's runtime directory, /run/user/UID,
+# which logind makes at login and names in XDG_RUNTIME_DIR: it keeps its
+# interaction lock there, and it sends no key unless XDG_RUNTIME_DIR names a
+# directory that is the user's own with mode 0700. Nobody logs in to a
+# container, so make the directory and name it as logind would, where this
+# user may; where it may not, agent-desktop says what is missing.
+runtime="/run/user/$(id -u)"
+if [ ! -e "$runtime" ]; then
+  mkdir -p /run/user 2>/dev/null && mkdir -m 700 "$runtime" 2>/dev/null || true
+fi
+if [ -z "${XDG_RUNTIME_DIR:-}" ] && [ -d "$runtime" ]; then
+  export XDG_RUNTIME_DIR="$runtime"
+fi
+
 export DISPLAY="${DISPLAY:-:99}"
 if ! xdpyinfo >/dev/null 2>&1; then
   Xvfb "$DISPLAY" -screen 0 1280x800x24 -nolisten tcp >/dev/null 2>&1 &
