@@ -65,6 +65,16 @@ openbox &
 dbus-run-session -- tamesu run
 ```
 
+agent-desktop also needs the user's runtime directory, `/run/user/<uid>`, named in
+`XDG_RUNTIME_DIR` and readable by that user alone (mode 0700): without it the app is not
+launched or no key is sent. A login makes it. Where nobody logs in, as in a container, make it
+before the session starts:
+
+```sh
+[ -d "/run/user/$(id -u)" ] || sudo install -d -m 700 -o "$(id -u)" "/run/user/$(id -u)"
+export XDG_RUNTIME_DIR="/run/user/$(id -u)"
+```
+
 agent-desktop documents each system in detail:
 [macOS](https://agent-browser.dev/desktop/platforms/macos),
 [Windows](https://agent-browser.dev/desktop/platforms/windows),

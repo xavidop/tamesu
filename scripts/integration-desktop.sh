@@ -66,11 +66,10 @@ fi
 
 go_version="$(sed -n 's/^go \([0-9]*\.[0-9]*\).*/\1/p' "$root/go.mod")"
 # The system the container runs. It is pinned, here and in CI, so the editor
-# and its toolkit are the ones this was measured against: on Ubuntu 26.04 a
-# key press by agent-desktop (1.2.0 to 1.4.0) crashes the GTK 3 editors tried,
-# which is neither tamesu's nor the editor's to fix
-# (vercel-labs/agent-desktop#529: the fix was merged after 1.4.0 and is in no
-# release yet). DESKTOP_BASE names another system to try.
+# and its toolkit are the ones this was measured against. DESKTOP_BASE names
+# another system to try: ubuntu:26.04 passes with agent-desktop 1.4.1 (from
+# 1.2.0 to 1.4.0 a key press crashed the GTK 3 editors tried there,
+# vercel-labs/agent-desktop#529).
 base="${DESKTOP_BASE:-debian:bookworm}"
 image="tamesu-desktop-integration:go$go_version-$(echo "$base" | tr -c 'a-zA-Z0-9.\n' '-')"
 docker build -q -t "$image" - >/dev/null <<DOCKERFILE
