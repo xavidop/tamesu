@@ -3,7 +3,7 @@ module github.com/xavidop/tamesu/llm/plugins/googlespeech
 go 1.27
 
 require (
-	github.com/firebase/genkit/go v1.14.0
+	github.com/firebase/genkit/go v1.15.0
 	github.com/stretchr/testify v1.12.1
 )
 
@@ -15,7 +15,7 @@ require (
 	github.com/go-logr/logr v1.4.4 // indirect
 	github.com/go-logr/stdr v1.2.2 // indirect
 	github.com/goccy/go-yaml v1.19.2 // indirect
-	github.com/google/dotprompt/go v0.0.0-20260708220100-73beb993ac95 // indirect
+	github.com/google/dotprompt/go v0.0.0-20261118194220-bdc60beb8a17 // indirect
 	github.com/google/uuid v1.6.0 // indirect
 	github.com/invopop/jsonschema v0.14.0 // indirect
 	github.com/mbleigh/raymond v0.0.0-20250414171441-6b3a58ab9e0a // indirect

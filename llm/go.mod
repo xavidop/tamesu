@@ -3,7 +3,7 @@ module github.com/xavidop/tamesu/llm
 go 1.27
 
 require (
-	github.com/firebase/genkit/go v1.14.0
+	github.com/firebase/genkit/go v1.15.0
 	github.com/mark3labs/mcp-go v1.7.0
 	github.com/stretchr/testify v1.12.1
 	github.com/xavidop/tamesu v0.0.0
@@ -44,7 +44,7 @@ require (
 	github.com/go-playground/validator/v10 v10.30.6 // indirect
 	github.com/go-viper/mapstructure/v2 v2.5.0 // indirect
 	github.com/goccy/go-yaml v1.19.2 // indirect
-	github.com/google/dotprompt/go v0.0.0-20260708220100-73beb993ac95 // indirect
+	github.com/google/dotprompt/go v0.0.0-20261118194220-bdc60beb8a17 // indirect
 	github.com/google/go-cmp v0.7.0 // indirect
 	github.com/google/jsonschema-go v0.4.2 // indirect
 	github.com/google/s2a-go v0.1.11 // indirect
@@ -84,7 +84,7 @@ require (
 	golang.org/x/sys v0.50.0 // indirect
 	golang.org/x/text v0.44.0 // indirect
 	google.golang.org/api v0.313.0 // indirect
-	google.golang.org/genai v1.57.0 // indirect
+	google.golang.org/genai v1.79.1 // indirect
 	google.golang.org/genproto v0.0.0-20261110000943-09e21b237f2c // indirect
 	google.golang.org/genproto/googleapis/api v0.0.0-20261110000943-09e21b237f2c // indirect
 	google.golang.org/genproto/googleapis/rpc v0.0.0-20261110000943-09e21b237f2c // indirect
