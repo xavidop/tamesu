@@ -3,7 +3,7 @@ module github.com/xavidop/tamesu/examples/rest-agent
 go 1.27
 
 require (
-	github.com/coder/websocket v1.8.16
+	github.com/coder/websocket v1.8.17
 	github.com/firebase/genkit/go v1.15.0
 	github.com/xavidop/tamesu/targets/grpc v0.0.0
 	google.golang.org/grpc v1.86.0
