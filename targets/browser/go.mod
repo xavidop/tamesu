@@ -6,8 +6,8 @@ replace github.com/xavidop/tamesu => ../..
 
 require (
 	github.com/bmatcuk/doublestar/v4 v4.10.7
-	github.com/chromedp/cdproto v0.162.2
-	github.com/chromedp/chromedp v0.24.8
+	github.com/chromedp/cdproto v0.162.7
+	github.com/chromedp/chromedp v0.25.0
 	github.com/stretchr/testify v1.12.1
 	github.com/xavidop/tamesu v0.0.0-00010101000000-000000000000
 )

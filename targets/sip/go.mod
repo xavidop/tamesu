@@ -67,7 +67,7 @@ require (
 	github.com/twitchtv/twirp v8.1.3+incompatible // indirect
 	github.com/wlynxg/anet v0.0.5 // indirect
 	github.com/xavidop/tamesu/audio v0.0.0 // indirect
-	github.com/yalue/onnxruntime_go v1.38.0 // indirect
+	github.com/yalue/onnxruntime_go v1.38.1 // indirect
 	github.com/zeebo/xxh3 v1.1.0 // indirect
 	go.opentelemetry.io/otel v1.47.0 // indirect
 	go.uber.org/atomic v1.12.0 // indirect
